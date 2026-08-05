@@ -19,11 +19,11 @@ const createCourse = async (req, res) => {
 // Get All Courses
 const getCourses = async (req, res) => {
   try {
-    const { search, minPrice, maxPrice, sort } = req.query;
+    const { search, minPrice, maxPrice, sort, page, limit } = req.query;
 
     let filter = {};
 
-    // Search by title
+    // Search
     if (search) {
       filter.title = {
         $regex: search,
@@ -31,7 +31,7 @@ const getCourses = async (req, res) => {
       };
     }
 
-    // Filter by price range
+    // Price filter
     if (minPrice || maxPrice) {
       filter.price = {};
 
@@ -43,13 +43,30 @@ const getCourses = async (req, res) => {
         filter.price.$lte = Number(maxPrice);
       }
     }
+
+    // Create query
+    let coursesQuery = courseService.getCourses(filter);
+
+    // Sorting
     if (sort) {
       coursesQuery = coursesQuery.sort(sort);
     }
 
-    const courses = await courseService.getCourses(filter);
+    // Pagination
+    const pageNumber = Number(page) || 1;
+    const limitNumber = Number(limit) || 10;
+
+    const skip = (pageNumber - 1) * limitNumber;
+
+    coursesQuery = coursesQuery
+      .skip(skip)
+      .limit(limitNumber);
+
+    // Execute query
+    const courses = await coursesQuery;
 
     res.status(200).json(courses);
+
   } catch (error) {
     res.status(500).json({
       message: error.message,

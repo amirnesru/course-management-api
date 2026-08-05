@@ -8,7 +8,7 @@ const createCourse = async (courseData) => {
 
 
 // Get All Courses
-const getCourses = async (filter) => {
+const getCourses = (filter) => {
   return  Course.find(filter);
 };
 
