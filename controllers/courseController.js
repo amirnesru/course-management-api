@@ -74,13 +74,16 @@ const getCourses = async (req, res) => {
     let coursesQuery = courseService.getCourses(filter);
 
     // Sorting
-    if (sort) {
+    const allowedSort = ["price", "-price", "title", "-title"];
+
+    if (allowedSort.includes(sort)) {
       coursesQuery = coursesQuery.sort(sort);
     }
 
     // Pagination
-    const pageNumber = Number(page) || 1;
-    const limitNumber = Number(limit) || 10;
+    const pageNumber = Math.max(Number(page) || 1, 1);
+
+    const limitNumber = Math.min(Math.max(Number(limit) || 10, 1), 100);
 
     const skip = (pageNumber - 1) * limitNumber;
 
@@ -107,12 +110,12 @@ const getCourses = async (req, res) => {
 
 // Get Course By ID
 const getCourseById = async (req, res) => {
-  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({
       message: "Invalid course ID",
     });
   }
-  try {
     const course = await courseService.getCourseById(req.params.id);
 
     if (!course) {

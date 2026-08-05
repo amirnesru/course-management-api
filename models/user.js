@@ -5,7 +5,8 @@ const userSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    minlength: 3
+    trim: true,
+    minlength: 3,
   },
 
   email: {
@@ -13,16 +14,16 @@ const userSchema = new mongoose.Schema({
     required: true,
     unique: true,
     validate: {
-    validator: validator.isEmail,
-    message: "Please enter a valid email"
-  }
+      validator: validator.isEmail,
+      message: "Please enter a valid email",
+    },
   },
 
   role: {
     type: String,
     required: true,
-    enum: ["Instructor", "Student"]
-  }
+    enum: ["Instructor", "Student"],
+  },
 });
 
 module.exports = mongoose.model("User", userSchema);
