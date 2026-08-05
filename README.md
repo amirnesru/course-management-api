@@ -93,7 +93,7 @@ CourseManagementAPI/
 Clone the repository:
 
 ```bash
-git clone <your-repository-url>
+git clone <https://github.com/amirnesru/course-management-api>
 ```
 
 Move into the project directory:
