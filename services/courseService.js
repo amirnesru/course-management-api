@@ -8,11 +8,13 @@ const createCourse = async (courseData) => {
 
 
 // Get All Courses
-const getCourses = async (query) => {
-  return await Course.find(query);
+const getCourses = async (filter) => {
+  return  Course.find(filter);
 };
 
-
+//6a72edaa701c3fdda0a96a19 ahmed 
+//6a72ed9f701c3fdda0a96a18 amir2
+//6a72e7010371e7829a467ff2 amir1
 // Get Course By ID
 const getCourseById = async (id) => {
   return await Course.findById(id);

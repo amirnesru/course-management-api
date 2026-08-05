@@ -1,6 +1,5 @@
 const courseService = require("../services/courseService");
 
-
 // Create Course
 const createCourse = async (req, res) => {
   try {
@@ -8,31 +7,55 @@ const createCourse = async (req, res) => {
 
     res.status(201).json({
       message: "Course created successfully",
-      data: course
+      data: course,
     });
-
   } catch (error) {
     res.status(400).json({
-      message: error.message
+      message: error.message,
     });
   }
 };
-
 
 // Get All Courses
 const getCourses = async (req, res) => {
   try {
-    const courses = await courseService.getCourses();
+    const { search, minPrice, maxPrice, sort } = req.query;
+
+    let filter = {};
+
+    // Search by title
+    if (search) {
+      filter.title = {
+        $regex: search,
+        $options: "i",
+      };
+    }
+
+    // Filter by price range
+    if (minPrice || maxPrice) {
+      filter.price = {};
+
+      if (minPrice) {
+        filter.price.$gte = Number(minPrice);
+      }
+
+      if (maxPrice) {
+        filter.price.$lte = Number(maxPrice);
+      }
+    }
+    if (sort) {
+      coursesQuery = coursesQuery.sort(sort);
+    }
+
+    const courses = await courseService.getCourses(filter);
 
     res.status(200).json(courses);
-
   } catch (error) {
     res.status(500).json({
-      message: error.message
+      message: error.message,
     });
   }
 };
-
 
 // Get Course By ID
 const getCourseById = async (req, res) => {
@@ -41,46 +64,39 @@ const getCourseById = async (req, res) => {
 
     if (!course) {
       return res.status(404).json({
-        message: "Course not found"
+        message: "Course not found",
       });
     }
 
     res.status(200).json(course);
-
   } catch (error) {
     res.status(500).json({
-      message: error.message
+      message: error.message,
     });
   }
 };
 
-
 // Update Course
 const updateCourse = async (req, res) => {
   try {
-    const course = await courseService.updateCourse(
-      req.params.id,
-      req.body
-    );
+    const course = await courseService.updateCourse(req.params.id, req.body);
 
     if (!course) {
       return res.status(404).json({
-        message: "Course not found"
+        message: "Course not found",
       });
     }
 
     res.status(200).json({
       message: "Course updated successfully",
-      data: course
+      data: course,
     });
-
   } catch (error) {
     res.status(400).json({
-      message: error.message
+      message: error.message,
     });
   }
 };
-
 
 // Delete Course
 const deleteCourse = async (req, res) => {
@@ -89,26 +105,24 @@ const deleteCourse = async (req, res) => {
 
     if (!course) {
       return res.status(404).json({
-        message: "Course not found"
+        message: "Course not found",
       });
     }
 
     res.status(200).json({
-      message: "Course deleted successfully"
+      message: "Course deleted successfully",
     });
-
   } catch (error) {
     res.status(500).json({
-      message: error.message
+      message: error.message,
     });
   }
 };
-
 
 module.exports = {
   createCourse,
   getCourses,
   getCourseById,
   updateCourse,
-  deleteCourse
+  deleteCourse,
 };
