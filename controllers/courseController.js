@@ -1,5 +1,5 @@
 const courseService = require("../services/courseService");
-
+const Course = require("../models/Course");
 // Create Course
 const createCourse = async (req, res) => {
   try {
@@ -58,15 +58,20 @@ const getCourses = async (req, res) => {
 
     const skip = (pageNumber - 1) * limitNumber;
 
-    coursesQuery = coursesQuery
-      .skip(skip)
-      .limit(limitNumber);
+    coursesQuery = coursesQuery.skip(skip).limit(limitNumber);
 
     // Execute query
     const courses = await coursesQuery;
 
-    res.status(200).json(courses);
+    const totalCourses = await Course.countDocuments(filter);
 
+    res.status(200).json({
+      totalCourses,
+      currentPage: pageNumber,
+      totalPages: Math.ceil(totalCourses / limitNumber),
+      limit: limitNumber,
+      data: courses,
+    });
   } catch (error) {
     res.status(500).json({
       message: error.message,
