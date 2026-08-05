@@ -1,28 +1,28 @@
 const mongoose = require("mongoose");
-const validator = require("validator");
 
-const userSchema = new mongoose.Schema({
-  name: {
+const courseSchema = new mongoose.Schema({
+  title: {
     type: String,
-    required: true
+    required: true,
     minlength: 3
   },
 
-  email: {
+  description: {
     type: String,
-    required: true,
-    unique: true,
-    validate: {
-    validator: validator.isEmail,
-    message: "Please enter a valid email"
-  }
+    required: true
   },
 
-  role: {
-    type: String,
+  price: {
+    type: Number,
     required: true,
-    enum: ["Instructor", "Student"]
+    min: 0
+  },
+
+  instructor: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
   }
 });
 
-module.exports = mongoose.model("User", userSchema);
+module.exports = mongoose.model("Course", courseSchema);
