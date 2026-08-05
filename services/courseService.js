@@ -9,7 +9,10 @@ const createCourse = async (courseData) => {
 
 // Get All Courses
 const getCourses = (filter) => {
-  return  Course.find(filter);
+  return Course.find(filter).populate(
+    "instructor",
+    "name email role"
+  );
 };
 
 //6a72edaa701c3fdda0a96a19 ahmed 
