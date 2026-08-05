@@ -8,8 +8,8 @@ const createCourse = async (courseData) => {
 
 
 // Get All Courses
-const getCourses = async () => {
-  return await Course.find();
+const getCourses = async (query) => {
+  return await Course.find(query);
 };
 
 
