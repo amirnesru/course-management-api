@@ -1,8 +1,34 @@
 const courseService = require("../services/courseService");
 const Course = require("../models/Course");
+const User = require("../models/User");
+const mongoose = require("mongoose");
 // Create Course
 const createCourse = async (req, res) => {
   try {
+    // Validate instructor ID
+    if (!mongoose.Types.ObjectId.isValid(req.body.instructor)) {
+      return res.status(400).json({
+        message: "Invalid instructor ID",
+      });
+    }
+
+    // Check if instructor exists
+    const instructor = await User.findById(req.body.instructor);
+
+    if (!instructor) {
+      return res.status(404).json({
+        message: "Instructor not found",
+      });
+    }
+
+    // Check if the user is an Instructor
+    if (instructor.role !== "Instructor") {
+      return res.status(400).json({
+        message: "Selected user is not an instructor",
+      });
+    }
+
+    // Create the course
     const course = await courseService.createCourse(req.body);
 
     res.status(201).json({
@@ -81,6 +107,11 @@ const getCourses = async (req, res) => {
 
 // Get Course By ID
 const getCourseById = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({
+      message: "Invalid course ID",
+    });
+  }
   try {
     const course = await courseService.getCourseById(req.params.id);
 
@@ -100,7 +131,33 @@ const getCourseById = async (req, res) => {
 
 // Update Course
 const updateCourse = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({
+      message: "Invalid course ID",
+    });
+  }
   try {
+    if (req.body.instructor) {
+      if (!mongoose.Types.ObjectId.isValid(req.body.instructor)) {
+        return res.status(400).json({
+          message: "Invalid instructor ID",
+        });
+      }
+
+      const instructor = await User.findById(req.body.instructor);
+
+      if (!instructor) {
+        return res.status(404).json({
+          message: "Instructor not found",
+        });
+      }
+
+      if (instructor.role !== "Instructor") {
+        return res.status(400).json({
+          message: "Selected user is not an instructor",
+        });
+      }
+    }
     const course = await courseService.updateCourse(req.params.id, req.body);
 
     if (!course) {
@@ -122,6 +179,11 @@ const updateCourse = async (req, res) => {
 
 // Delete Course
 const deleteCourse = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({
+      message: "Invalid course ID",
+    });
+  }
   try {
     const course = await courseService.deleteCourse(req.params.id);
 
