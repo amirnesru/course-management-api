@@ -4,6 +4,7 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const userRoutes = require("./routes/userRoutes");
 const courseRoutes = require("./routes/courseRoutes");
+const notFoundMiddleware = require("./middleware/notFoundMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 dotenv.config();
@@ -22,7 +23,10 @@ connectDB();
 app.use("/api/users", userRoutes);
 app.use("/api/courses", courseRoutes);
 
-// Error Handler (must be after routes)
+// 404 Handler (must come before error handler)
+app.use(notFoundMiddleware);
+
+// Global Error Handler (must be last)
 app.use(errorMiddleware);
 
 // Start Server
