@@ -1,0 +1,114 @@
+const courseService = require("../services/courseService");
+
+
+// Create Course
+const createCourse = async (req, res) => {
+  try {
+    const course = await courseService.createCourse(req.body);
+
+    res.status(201).json({
+      message: "Course created successfully",
+      data: course
+    });
+
+  } catch (error) {
+    res.status(400).json({
+      message: error.message
+    });
+  }
+};
+
+
+// Get All Courses
+const getCourses = async (req, res) => {
+  try {
+    const courses = await courseService.getCourses();
+
+    res.status(200).json(courses);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+
+
+// Get Course By ID
+const getCourseById = async (req, res) => {
+  try {
+    const course = await courseService.getCourseById(req.params.id);
+
+    if (!course) {
+      return res.status(404).json({
+        message: "Course not found"
+      });
+    }
+
+    res.status(200).json(course);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+
+
+// Update Course
+const updateCourse = async (req, res) => {
+  try {
+    const course = await courseService.updateCourse(
+      req.params.id,
+      req.body
+    );
+
+    if (!course) {
+      return res.status(404).json({
+        message: "Course not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Course updated successfully",
+      data: course
+    });
+
+  } catch (error) {
+    res.status(400).json({
+      message: error.message
+    });
+  }
+};
+
+
+// Delete Course
+const deleteCourse = async (req, res) => {
+  try {
+    const course = await courseService.deleteCourse(req.params.id);
+
+    if (!course) {
+      return res.status(404).json({
+        message: "Course not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Course deleted successfully"
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+
+
+module.exports = {
+  createCourse,
+  getCourses,
+  getCourseById,
+  updateCourse,
+  deleteCourse
+};
