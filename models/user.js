@@ -26,4 +26,7 @@ const userSchema = new mongoose.Schema({
   },
 });
 
+// Indexes
+// email already has an index because of unique: true
+
 module.exports = mongoose.model("User", userSchema);
